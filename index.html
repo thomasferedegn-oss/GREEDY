@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Golden Rule - Interactive Story for Kids</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for playful text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Light playful green tint */
+        }
+        h1, h2, h3, .kids-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom animations for the visual SVGs */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        @keyframes pulse-gold {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #facc15); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 12px #facc15); }
+        }
+        @keyframes pulse-heart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        @keyframes walk {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(5px, -5px) rotate(2deg); }
+            75% { transform: translate(-5px, -5px) rotate(-2deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .anim-float { animation: float 4s ease-in-out infinite; }
+        .anim-sway { animation: sway 6s ease-in-out infinite; transform-origin: bottom center; }
+        .anim-gold { animation: pulse-gold 2s infinite; }
+        .anim-heart { animation: pulse-heart 1.5s infinite; }
+        .anim-walk { animation: walk 3s ease-in-out infinite; }
+        .anim-shake { animation: shake 0.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-amber-200">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white shadow-md border-b-4 border-emerald-400 p-4 sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-white p-2.5 rounded-full shadow-md transform hover:rotate-12 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl text-emerald-600 font-bold tracking-wide">The Tale of Three Friends</h1>
+                    <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Interactive Moral Story</p>
+                </div>
+            </div>
+            
+            <button onclick="toggleAudio()" id="audioBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold py-2 px-4 rounded-full flex items-center gap-2 border-b-4 border-amber-300 active:translate-y-1 active:border-b-0 transition-all text-sm">
+                <span id="audioIcon">🔊</span> <span id="audioText">Read To Me</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Stage -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8">
+        <div class="max-w-4xl w-full bg-white rounded-3xl shadow-xl border-4 border-emerald-200 overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+            
+            <!-- Left Side: Dynamic Animated Visual Panel -->
+            <div class="w-full md:w-1/2 bg-gradient-to-br from-sky-100 to-emerald-50 p-6 flex items-center justify-center relative min-h-[300px] border-b-4 md:border-b-0 md:border-r-4 border-emerald-100">
+                <!-- Background decorative elements -->
+                <div class="absolute top-4 left-4 text-3xl opacity-30 anim-float">☁️</div>
+                <div class="absolute top-10 right-10 text-4xl opacity-20 anim-float" style="animation-delay: 2s;">☁️</div>
+                
+                <div id="visualContainer" class="w-full h-full flex items-center justify-center">
+                    <!-- Dynamic SVG content will be loaded here by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Right Side: Narrative Text & Interaction Panel -->
+            <div class="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-between bg-amber-50/30">
+                <!-- Progress Indicator -->
+                <div class="flex justify-between items-center mb-4">
+                    <span id="sceneBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Scene 1 of 6</span>
+                    <!-- Stars collected indicator -->
+                    <div class="flex gap-1 text-amber-400 font-bold text-sm" id="scoreIndicator">
+                        ⭐ <span id="scoreText">0 / 3 Quiz Stars</span>
+                    </div>
+                </div>
+
+                <!-- Scene Narrative Card -->
+                <div class="flex-grow flex flex-col justify-center">
+                    <h2 id="sceneTitle" class="text-2xl md:text-3xl text-slate-800 font-bold mb-3 leading-tight">Meet the Three Friends</h2>
+                    <p id="sceneContent" class="text-base md:text-lg text-slate-600 leading-relaxed font-medium">
+                        Once upon a time, in a certain village, there were three friends named Alazar, Betemariam, and Aman. Alazar and Betemariam were very greedy for money, while Aman was an honest young man who believed that "love for people is greater than money."
+                    </p>
+                    
+                    <!-- Moral popout (only shows in final/moral sections) -->
+                    <div id="moralBox" class="hidden mt-4 p-4 bg-amber-100 border-l-4 border-amber-500 rounded-r-xl">
+                        <strong class="text-amber-800 kids-font block">🌟 Today's Big Lesson:</strong>
+                        <p class="text-amber-900 text-sm font-medium italic">Loving people and living with honesty rather than chasing money makes your life beautiful, whereas greed leads to destruction.</p>
+                    </div>
+
+                    <!-- Kid Interactivity Prompt (A tiny prompt to keep them focused) -->
+                    <div id="quizContainer" class="hidden mt-6 p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-200">
+                        <p id="quizQuestion" class="font-bold text-emerald-900 text-sm mb-3">⚡ Quick Quiz Question!</p>
+                        <div id="quizOptions" class="grid grid-cols-1 gap-2">
+                            <!-- Dynamic buttons inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="flex justify-between items-center gap-4 mt-8 pt-4 border-t border-slate-100">
+                    <button id="prevBtn" onclick="prevScene()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-2xl transition border-b-4 border-slate-300 active:translate-y-1 active:border-b-0 disabled:opacity-50 disabled:pointer-events-none">
+                        ⬅️ Back
+                    </button>
+                    <button id="nextBtn" onclick="nextScene()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-2xl transition border-b-4 border-emerald-700 active:translate-y-1 active:border-b-0 flex items-center gap-2">
+                        Next Scene ➡️
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Progress bar -->
+    <footer class="w-full bg-slate-900 text-slate-400 py-3 text-center text-xs font-semibold">
+        <div class="max-w-4xl mx-auto px-4 flex items-center justify-between gap-4">
+            <span>Honesty Wins! 🌟</span>
+            <div class="flex-grow mx-4 bg-slate-700 h-3.5 rounded-full overflow-hidden p-0.5 border border-slate-600">
+                <div id="progressBar" class="bg-gradient-to-r from-emerald-400 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 16.66%;"></div>
+            </div>
+            <span id="percentText">16% Complete</span>
+        </div>
+    </footer>
+
+    <!-- Sound Effects Synthesizer using Web Audio API -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            // Check state to resume audio context if suspended
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'coin') {
+                // Happy high chime
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'success') {
+                // Arpeggio
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                notes.forEach((freq, idx) => {
+                    const localOsc = audioCtx.createOscillator();
+                    const localGain = audioCtx.createGain();
+                    localOsc.connect(localGain);
+                    localGain.connect(audioCtx.destination);
+                    localOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.1));
+                    localGain.gain.setValueAtTime(0.1, audioCtx.currentTime + (idx * 0.1));
+                    localGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx * 0.1) + 0.3);
+                    localOsc.start(audioCtx.currentTime + (idx * 0.1));
+                    localOsc.stop(audioCtx.currentTime + (idx * 0.1) + 0.3);
+                });
+            } else if (type === 'warn') {
+                // Low alert warning tone
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'click') {
+                // Gentle pop
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            }
+        }
+    </script>
+
+    <!-- App Logic and Scene Definitions -->
+    <script>
+        let currentSceneIndex = 0;
+        let isSpeaking = false;
+        let score = 0;
+        const totalScenes = 6;
+        let speechSynth = window.speechSynthesis;
+        let utterance = null;
+        let answeredQuizzes = {}; // track answered questions to prevent double scoring
+
+        // Pre-load voices list to ensure accuracy
+        if (speechSynth && speechSynth.onvoiceschanged !== undefined) {
+            speechSynth.onvoiceschanged = () => {
+                speechSynth.getVoices();
+            };
+        }
+
+        // Dynamic visual SVGs with CSS styling inside representing different scenes
+        const scenes = [
+            {
+                title: "Meet the Three Friends",
+                text: "Once upon a time, in a certain village, there were three friends named Alazar, Betemariam, and Aman. Alazar and Betemariam were very greedy for money and wealth, while Aman was an honest young man who believed that 'love for people is greater than money.'",
+                quiz: {
+                    question: "Who believes that loving people is greater than money?",
+                    options: [
+                        { text: "Alazar and Betemariam", correct: false, feedback: "No, they were very greedy!" },
+                        { text: "Aman", correct: true, feedback: "Correct! Aman is honest and loving! ⭐" }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <!-- Background Forest -->
+                    <rect width="400" height="300" fill="#ecfdf5"/>
+                    <g class="anim-sway">
+                        <circle cx="80" cy="180" r="40" fill="#059669"/>
+                        <rect x="75" y="180" width="10" height="80" fill="#78350f"/>
+                    </g>
+                    <g class="anim-sway" style="animation-delay: 1.5s;">
+                        <circle cx="320" cy="170" r="50" fill="#10b981"/>
+                        <rect x="315" y="170" width="10" height="90" fill="#78350f"/>
+                    </g>
+                    
+                    <!-- Ground -->
+                    <path d="M0,260 Q100,240 200,260 T400,260 L400,300 L0,300 Z" fill="#34d399"/>
+
+                    <!-- Alazar (Greedy boy - left) -->
+                    <g class="anim-walk">
+                        <!-- Head -->
+                        <circle cx="120" cy="150" r="22" fill="#fbcfe8" stroke="#db2777" stroke-width="2"/>
+                        <!-- Greedy Money Eyes -->
+                        <text x="108" y="153" font-size="13" font-family="sans-serif" font-weight="bold" fill="#047857">$$</text>
+                        <!-- Smile/Smirk -->
+                        <path d="M115,162 Q120,165 125,162" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Body -->
+                        <path d="M100,172 L140,172 L130,220 L110,220 Z" fill="#ec4899"/>
+                        <text x="110" y="240" font-size="10" font-weight="bold" fill="#475569">Alazar</text>
+                    </g>
+
+                    <!-- Betemariam (Greedy girl - middle) -->
+                    <g class="anim-walk" style="animation-delay: 0.8s;">
+                        <!-- Hair -->
+                        <path d="M175,130 Q200,110 225,130 L225,160 L175,160 Z" fill="#7c2d12"/>
+                        <circle cx="200" cy="150" r="22" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                        <!-- Money Eyes -->
+                        <text x="188" y="153" font-size="13" font-family="sans-serif" font-weight="bold" fill="#047857">$$</text>
+                        <path d="M195,162 Q200,165 205,162" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Body (Dress) -->
+                        <path d="M180,172 L220,172 L230,220 L170,220 Z" fill="#f97316"/>
+                        <text x="175" y="240" font-size="10" font-weight="bold" fill="#475569">Betemariam</text>
+                    </g>
+
+                    <!-- Aman (Honest & Loving - right) -->
+                    <g class="anim-float" style="animation-delay: 0.4s;">
+                        <circle cx="280" cy="150" r="22" fill="#fed7aa" stroke="#0284c7" stroke-width="2"/>
+                        <!-- Happy Kind Eyes -->
+                        <circle cx="272" cy="148" r="3" fill="#0f172a"/>
+                        <circle cx="288" cy="148" r="3" fill="#0f172a"/>
+                        <!-- Warm smile -->
+                        <path d="M272,158 Q280,166 288,158" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Body -->
+                        <path d="M260,172 L300,172 L290,220 L270,220 Z" fill="#0ea5e9"/>
+                        <!-- Floating Heart of Love -->
+                        <text x="270" y="120" font-size="18" class="anim-heart">❤️</text>
+                        <text x="268" y="240" font-size="10" font-weight="bold" fill="#475569">Aman</text>
+                    </g>
+                </svg>
+                `
+            },
+            {
+                title: "Finding the Golden Treasure",
+                text: "One day, as the three friends were traveling through a deep forest, they found a large clay pot filled to the brim with glittering gold coins! Since they could not easily carry the heavy gold while traveling, Alazar and Betemariam stayed behind to guard it and sent Aman to the village to buy food and water.",
+                quiz: {
+                    question: "What did they find in the forest?",
+                    options: [
+                        { text: "A sleeping bear", correct: false, feedback: "No! Look closer, it's yellow and shiny." },
+                        { text: "A clay pot filled with gold", correct: true, feedback: "Super! A massive pot of gold! ⭐" }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <rect width="400" height="300" fill="#ecfdf5"/>
+                    <!-- Forest background trees -->
+                    <g class="anim-sway"><circle cx="50" cy="140" r="45" fill="#047857"/><rect x="45" y="140" width="10" height="120" fill="#78350f"/></g>
+                    <g class="anim-sway" style="animation-delay: 1s;"><circle cx="350" cy="150" r="40" fill="#059669"/><rect x="345" y="150" width="10" height="110" fill="#78350f"/></g>
+                    
+                    <path d="M0,250 Q100,230 200,250 T400,250 L400,300 L0,300 Z" fill="#10b981"/>
+
+                    <!-- Big Clay Pot -->
+                    <g class="anim-float">
+                        <!-- Pot base -->
+                        <path d="M160,240 C150,200 250,200 240,240 Z" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+                        <!-- Rim -->
+                        <ellipse cx="200" cy="200" rx="30" ry="10" fill="#78350f"/>
+                        
+                        <!-- Glowing Gold Coins -->
+                        <g class="anim-gold">
+                            <ellipse cx="200" cy="195" rx="25" ry="8" fill="#facc15"/>
+                            <circle cx="190" cy="194" r="5" fill="#fbbf24"/>
+                            <circle cx="205" cy="193" r="6" fill="#fbbf24"/>
+                            <circle cx="212" cy="196" r="4" fill="#fbbf24"/>
+                            <circle cx="184" cy="196" r="4" fill="#fbbf24"/>
+                            <text x="195" y="190" font-size="10">✨</text>
+                        </g>
+                    </g>
+
+                    <!-- Guarding friends looking happy/greedy -->
+                    <g class="anim-walk">
+                        <circle cx="120" cy="220" r="14" fill="#fbcfe8"/>
+                        <path d="M110,234 L130,234 L125,260 L115,260 Z" fill="#ec4899"/>
+                    </g>
+                    <g class="anim-walk" style="animation-delay: 0.5s;">
+                        <circle cx="280" cy="220" r="14" fill="#fed7aa"/>
+                        <path d="M270,234 L290,234 L285,260 L275,260 Z" fill="#f97316"/>
+                    </g>
+                </svg>
+                `
+            },
+            {
+                title: "Whispers of Greed",
+                text: "While Aman was traveling to the market, greed crept into the hearts of Alazar and Betemariam. They plotted: 'When Aman returns, let's attack him and keep the gold only for the two of us.' But Betemariam secretly had an even darker plan—she decided to slip poison into Alazar's food so she could take all the gold for herself!",
+                quiz: {
+                    question: "What dark plans were they making?",
+                    options: [
+                        { text: "To share the gold with the village", correct: false, feedback: "No, they became extremely greedy and selfish!" },
+                        { text: "To attack Aman and poison each other", correct: true, feedback: "Exactly. Their greed turned them against each other! ⭐" }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <rect width="400" height="300" fill="#fef2f2"/> <!-- Sinister soft red background -->
+                    <path d="M0,250 Q200,230 400,250 L400,300 L0,300 Z" fill="#fca5a5"/>
+
+                    <!-- Whisper cloud / Plot bubble -->
+                    <g class="anim-float">
+                        <path d="M120,80 Q100,50 140,40 Q170,20 210,40 Q250,20 270,50 Q310,70 280,100 Q280,130 240,120 Q200,140 160,120 Q110,120 120,80 Z" fill="#ffffff" stroke="#f87171" stroke-width="2"/>
+                        <text x="175" y="75" font-size="32" class="anim-shake">☠️</text>
+                        <text x="215" y="75" font-size="20">☠️</text>
+                    </g>
+
+                    <!-- Alazar plotting (left) -->
+                    <g class="anim-shake">
+                        <circle cx="150" cy="200" r="20" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/>
+                        <!-- Sinister eyes -->
+                        <path d="M142,195 L148,197 M158,195 L152,197" stroke="#000" stroke-width="2"/>
+                        <path d="M145,210 Q150,205 155,210" fill="none" stroke="#be185d" stroke-width="2"/>
+                        <!-- Body -->
+                        <path d="M135,220 L165,220 L160,260 L140,260 Z" fill="#db2777"/>
+                    </g>
+
+                    <!-- Betemariam plotting & holding poison (right) -->
+                    <g class="anim-walk" style="animation-delay: 0.3s;">
+                        <circle cx="250" cy="200" r="20" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+                        <!-- Shifty eyes -->
+                        <circle cx="244" cy="196" r="2" fill="#000"/>
+                        <circle cx="254" cy="196" r="2" fill="#000"/>
+                        <!-- Sinister smirk -->
+                        <path d="M244,210 Q252,213 256,206" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Body -->
+                        <path d="M235,220 L265,220 L270,260 L230,260 Z" fill="#ea580c"/>
+                        
+                        <!-- Poison bottle -->
+                        <g class="anim-float">
+                            <rect x="275" y="210" width="12" height="18" rx="2" fill="#10b981" stroke="#047857" stroke-width="1.5"/>
+                            <rect x="278" y="205" width="6" height="5" fill="#047857"/>
+                            <text x="277" y="222" font-size="8" fill="#fff" font-weight="bold">P</text>
+                        </g>
+                    </g>
+                </svg>
+                `
+            },
+            {
+                title: "Aman's Kindness & The Wise Warning",
+                text: "While returning with the heavy load of food, honest Aman met an old, weak traveler who was hungry and tired. Aman immediately stopped and shared his food with him. This elder was actually a wise sage! Pleased by Aman's pure heart, he warned him: 'My son! Your friends are lying in wait to attack you. Be extremely careful!'",
+                quiz: {
+                    question: "Why did the wise elder warn Aman?",
+                    options: [
+                        { text: "Because Aman shared his food and showed love", correct: true, feedback: "Awesome! Aman's kindness saved his own life! ⭐" },
+                        { text: "Because the elder wanted the gold for himself", correct: false, feedback: "No, the elder was a pure, wise man who wanted to help." }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <rect width="400" height="300" fill="#f0f9ff"/> <!-- Sky blue friendly background -->
+                    <path d="M0,240 Q150,220 300,240 T400,240 L400,300 L0,300 Z" fill="#e0f2fe"/>
+                    <path d="M0,260 L400,260 L400,300 L0,300 Z" fill="#bae6fd"/>
+
+                    <!-- Giant Oak Tree (Sage's spot) -->
+                    <g class="anim-sway">
+                        <path d="M300,120 C270,80 370,80 340,120 Z" fill="#0284c7"/>
+                        <circle cx="320" cy="110" r="45" fill="#0369a1"/>
+                        <rect x="315" y="140" width="12" height="120" fill="#78350f"/>
+                    </g>
+
+                    <!-- Aman offering bread -->
+                    <g class="anim-walk">
+                        <circle cx="130" cy="180" r="18" fill="#fed7aa" stroke="#0284c7" stroke-width="2"/>
+                        <circle cx="124" cy="176" r="2.5" fill="#000"/>
+                        <circle cx="136" cy="176" r="2.5" fill="#000"/>
+                        <path d="M124,188 Q130,194 136,188" fill="none" stroke="#0284c7" stroke-width="2"/>
+                        <path d="M115,198 L145,198 L140,240 L120,240 Z" fill="#0ea5e9"/>
+                        <!-- Bread Basket in hand -->
+                        <g class="anim-float">
+                            <path d="M142,210 Q155,210 152,225 Q142,225 142,210 Z" fill="#d97706"/>
+                            <ellipse cx="147" cy="208" rx="8" ry="4" fill="#fbbf24"/>
+                        </g>
+                    </g>
+
+                    <!-- Wise Old Sage (Glowing aura) -->
+                    <g class="anim-float" style="animation-delay: 0.5s;">
+                        <circle cx="220" cy="180" r="20" fill="#fef08a" opacity="0.4" class="anim-heart"/>
+                        <circle cx="220" cy="180" r="16" fill="#ffedd5" stroke="#d97706" stroke-width="2"/>
+                        <!-- Long white beard -->
+                        <path d="M210,190 L230,190 L220,225 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+                        <!-- Wise Eyes -->
+                        <circle cx="214" cy="176" r="2" fill="#000"/>
+                        <circle cx="226" cy="176" r="2" fill="#000"/>
+                        <path d="M215,185 Q220,182 225,185" fill="none" stroke="#d97706" stroke-width="2"/>
+                        <!-- Body -->
+                        <path d="M205,196 L235,196 L230,240 L210,240 Z" fill="#78350f"/>
+                    </g>
+
+                    <!-- Heart connection -->
+                    <text x="170" y="160" font-size="20" class="anim-heart">❤️</text>
+                </svg>
+                `
+            },
+            {
+                title: "The Trap & The Lesson of Greed",
+                text: "When Aman reached the forest tree, he saw his friends waiting with heavy sticks. Remembering the warning, he wisely placed the food down from a distance and stepped back safely. Starving and weak, the greedy pair rushed to eat the food. Instantly, the poison Betemariam put in Alazar's food took effect. Before passing, Alazar struck back in anger. Both perished due to their own wickedness.",
+                quiz: {
+                    question: "How did Aman save himself from the trap?",
+                    options: [
+                        { text: "He charged at them with a stick", correct: false, feedback: "No, that would be dangerous!" },
+                        { text: "He wisely kept his distance and left the food", correct: true, feedback: "Yes! Wisdom and caution saved him! ⭐" }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <rect width="400" height="300" fill="#fff7ed"/>
+                    <path d="M0,250 L400,250 L400,300 L0,300 Z" fill="#ffedd5"/>
+
+                    <!-- Tree on right -->
+                    <g class="anim-sway">
+                        <circle cx="340" cy="150" r="35" fill="#b45309"/>
+                        <rect x="335" y="150" width="10" height="110" fill="#78350f"/>
+                    </g>
+
+                    <!-- Aman safely in distance (left) -->
+                    <g class="anim-float">
+                        <circle cx="80" cy="190" r="14" fill="#fed7aa" stroke="#0284c7" stroke-width="1.5"/>
+                        <path d="M72,204 L88,204 L84,235 L76,235 Z" fill="#0ea5e9"/>
+                        <!-- Exclamation of relief -->
+                        <text x="85" y="170" font-size="14" font-weight="bold" fill="#0ea5e9">💡 Safe!</text>
+                    </g>
+
+                    <!-- The poisoned food basket in middle -->
+                    <g class="anim-shake">
+                        <path d="M190,230 Q210,230 205,248 Q195,248 190,230 Z" fill="#d97706"/>
+                        <!-- Skull warning above food -->
+                        <text x="192" y="215" font-size="14" class="anim-shake">⚠️</text>
+                    </g>
+
+                    <!-- Greedy duo falling down -->
+                    <g transform="rotate(-60 250 240)">
+                        <circle cx="250" cy="220" r="15" fill="#fbcfe8"/>
+                        <rect x="240" y="235" width="20" height="25" fill="#ec4899"/>
+                    </g>
+                    <g transform="rotate(60 280 240)">
+                        <circle cx="280" cy="220" r="15" fill="#fed7aa"/>
+                        <rect x="270" y="235" width="20" height="25" fill="#ea580c"/>
+                    </g>
+                </svg>
+                `
+            },
+            {
+                title: "A Beautiful and Blessed Life",
+                text: "Aman survived because of his honesty and love for people. He took the pot of gold and returned to his village. He didn't keep it all for himself! He built a large school, opened a care center for the poor, and lived a blessed life helping everyone around him. True wealth is love!",
+                moral: true,
+                quiz: {
+                    question: "What did Aman do with the pot of gold?",
+                    options: [
+                        { text: "He hid it in his house forever", correct: false, feedback: "No! Think of his kind, loving nature." },
+                        { text: "He built a school and a care center", correct: true, feedback: "Splendid! He shared the blessings! ⭐" }
+                    ]
+                },
+                svg: `
+                <svg viewBox="0 0 400 300" class="w-full h-full max-h-[300px]">
+                    <rect width="400" height="300" fill="#f0fdf4"/>
+                    <path d="M0,240 Q200,220 400,240 L400,300 L0,300 Z" fill="#d1fae5"/>
+
+                    <!-- Beautiful School Building with Rainbow -->
+                    <path d="M100,240 L100,160 L240,160 L240,240 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <!-- Triangular Roof -->
+                    <polygon points="90,160 170,100 250,160" fill="#f43f5e" stroke="#be185d" stroke-width="2"/>
+                    <!-- Door -->
+                    <rect x="150" y="195" width="40" height="45" rx="5" fill="#b45309"/>
+                    <circle cx="160" cy="215" r="3" fill="#fbbf24"/>
+                    <!-- School Sign -->
+                    <text x="145" y="145" font-family="sans-serif" font-weight="bold" font-size="12" fill="#be185d">🏫 SCHOOL</text>
+
+                    <!-- Happy sun in sky -->
+                    <g class="anim-float">
+                        <circle cx="340" cy="60" r="25" fill="#facc15" class="anim-heart"/>
+                        <line x1="340" y1="25" x2="340" y2="15" stroke="#facc15" stroke-width="3"/>
+                        <line x1="340" y1="95" x2="340" y2="105" stroke="#facc15" stroke-width="3"/>
+                        <line x1="305" y1="60" x2="295" y2="60" stroke="#facc15" stroke-width="3"/>
+                        <line x1="375" y1="60" x2="385" y2="60" stroke="#facc15" stroke-width="3"/>
+                    </g>
+
+                    <!-- Happy Aman standing proudly -->
+                    <g class="anim-walk">
+                        <circle cx="290" cy="200" r="18" fill="#fed7aa" stroke="#0ea5e9" stroke-width="2"/>
+                        <circle cx="284" cy="196" r="2.5" fill="#000"/>
+                        <circle cx="296" cy="196" r="2.5" fill="#000"/>
+                        <path d="M282,208 Q290,215 298,208" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M275,218 L305,218 L300,260 L280,260 Z" fill="#0ea5e9"/>
+                        <!-- Tiny Heart -->
+                        <text x="282" y="174" font-size="14" class="anim-heart">❤️</text>
+                    </g>
+                </svg>
+                `
+            }
+        ];
+
+        // Page startup
+        window.onload = function() {
+            renderScene();
+        }
+
+        // Render current slide/scene
+        function renderScene() {
+            const currentScene = scenes[currentSceneIndex];
+            
+            // Stop any active narration
+            stopNarration();
+
+            // Update Text Content
+            document.getElementById("sceneTitle").innerText = currentScene.title;
+            document.getElementById("sceneContent").innerText = currentScene.text;
+            document.getElementById("sceneBadge").innerText = `Scene ${currentSceneIndex + 1} of ${totalScenes}`;
+            
+            // Dynamic visual replacement
+            document.getElementById("visualContainer").innerHTML = currentScene.svg;
+
+            // Update Progress Bar
+            const percent = ((currentSceneIndex + 1) / totalScenes) * 100;
+            document.getElementById("progressBar").style.width = `${percent}%`;
+            document.getElementById("percentText").innerText = `${Math.round(percent)}% Complete`;
+
+            // Back button control
+            document.getElementById("prevBtn").disabled = currentSceneIndex === 0;
+
+            // Handle Moral Box Visibility
+            const moralBox = document.getElementById("moralBox");
+            if (currentScene.moral) {
+                moralBox.classList.remove("hidden");
+                document.getElementById("nextBtn").innerText = "Finish Story 🎉";
+            } else {
+                moralBox.classList.add("hidden");
+                document.getElementById("nextBtn").innerText = "Next Scene ➡️";
+            }
+
+            // Setup Quiz
+            const quizContainer = document.getElementById("quizContainer");
+            const quizOptions = document.getElementById("quizOptions");
+            const quizQuestion = document.getElementById("quizQuestion");
+
+            if (currentScene.quiz) {
+                quizContainer.classList.remove("hidden");
+                quizQuestion.innerText = `⚡ Quick Quiz: ${currentScene.quiz.question}`;
+                quizOptions.innerHTML = "";
+
+                currentScene.quiz.options.forEach((opt, idx) => {
+                    const btn = document.createElement("button");
+                    btn.className = "w-full text-left p-3 rounded-xl border-2 border-slate-200 hover:bg-slate-50 font-bold transition-all text-sm flex items-center justify-between";
+                    btn.innerHTML = `<span>${opt.text}</span> <span class="feedback-icon"></span>`;
+                    
+                    // If already answered correctly before
+                    if (answeredQuizzes[currentSceneIndex]) {
+                        btn.disabled = true;
+                        if (opt.correct) {
+                            btn.className += " bg-emerald-100 border-emerald-400 text-emerald-800";
+                            btn.querySelector(".feedback-icon").innerHTML = "✅";
+                        } else {
+                            btn.className += " opacity-50";
+                        }
+                    } else {
+                        btn.onclick = () => submitAnswer(idx, btn);
+                    }
+                    quizOptions.appendChild(btn);
+                });
+            } else {
+                quizContainer.classList.add("hidden");
+            }
+        }
+
+        // Quiz Selection Logic
+        function submitAnswer(optIdx, btnElement) {
+            const currentScene = scenes[currentSceneIndex];
+            const opt = currentScene.quiz.options[optIdx];
+            
+            if (opt.correct) {
+                playSound('success');
+                btnElement.className = "w-full text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-800 transition-all text-sm flex items-center justify-between anim-float";
+                btnElement.querySelector(".feedback-icon").innerHTML = "⭐ Correct!";
+                
+                // Add score point
+                if (!answeredQuizzes[currentSceneIndex]) {
+                    score++;
+                    answeredQuizzes[currentSceneIndex] = true;
+                    document.getElementById("scoreText").innerText = `${score} / 6 Quiz Stars`;
+                    confetti({
+                        particleCount: 40,
+                        spread: 40,
+                        origin: { y: 0.8 }
+                    });
+                }
+
+                // Disable all other buttons in this quiz
+                const buttons = document.getElementById("quizOptions").getElementsByTagName("button");
+                for (let b of buttons) {
+                    b.disabled = true;
+                    if (b !== btnElement) b.className += " opacity-50";
+                }
+            } else {
+                playSound('warn');
+                btnElement.className = "w-full text-left p-3 rounded-xl border-2 border-rose-400 bg-rose-100 font-bold text-rose-800 transition-all text-sm flex items-center justify-between anim-shake";
+                btnElement.querySelector(".feedback-icon").innerHTML = "❌ Try Again!";
+                setTimeout(() => {
+                    btnElement.classList.remove("anim-shake");
+                }, 1000);
+            }
+        }
+
+        // Navigation
+        function nextScene() {
+            playSound('click');
+            if (currentSceneIndex < totalScenes - 1) {
+                currentSceneIndex++;
+                renderScene();
+            } else {
+                // Story Complete Celebration!
+                playSound('success');
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+                showCompletionModal();
+            }
+        }
+
+        function prevScene() {
+            playSound('click');
+            if (currentSceneIndex > 0) {
+                currentSceneIndex--;
+                renderScene();
+            }
+        }
+
+        // Narrator Voice Control (Web Speech API)
+        function toggleAudio() {
+            playSound('click');
+            if (isSpeaking) {
+                stopNarration();
+            } else {
+                startNarration();
+            }
+        }
+
+        function startNarration() {
+            if (!speechSynth) {
+                console.warn("Speech synthesis is not supported on this browser.");
+                return;
+            }
+            speechSynth.cancel(); // Stop any leftover audio
+
+            const currentScene = scenes[currentSceneIndex];
+            // Read both Title and Text body
+            const speechText = `${currentScene.title}. ${currentScene.text}`;
+            
+            utterance = new SpeechSynthesisUtterance(speechText);
+            
+            // Search for British accent voices (en-GB)
+            const availableVoices = speechSynth.getVoices();
+            let britishVoice = availableVoices.find(voice => 
+                voice.lang.includes('en-GB') || 
+                voice.lang.includes('en_GB')
+            );
+
+            // Fallback search options for British/UK speakers
+            if (!britishVoice) {
+                britishVoice = availableVoices.find(voice => 
+                    voice.name.toLowerCase().includes('uk') || 
+                    voice.name.toLowerCase().includes('united kingdom')
+                );
+            }
+
+            // General English fallback
+            if (!britishVoice) {
+                britishVoice = availableVoices.find(voice => voice.lang.startsWith('en'));
+            }
+
+            if (britishVoice) {
+                utterance.voice = britishVoice;
+            }
+            
+            // Adjust to perfectly natural UK narrative speeds
+            utterance.pitch = 1.0; // 1.0 is default, neutral, and highly natural
+            utterance.rate = 0.9;  // A soft, comfortable reading rate for storytelling
+
+            utterance.onend = function() {
+                isSpeaking = false;
+                document.getElementById("audioIcon").innerText = "🔊";
+                document.getElementById("audioText").innerText = "Read To Me";
+            };
+
+            utterance.onerror = function() {
+                isSpeaking = false;
+                document.getElementById("audioIcon").innerText = "🔊";
+                document.getElementById("audioText").innerText = "Read To Me";
+            };
+
+            speechSynth.speak(utterance);
+            isSpeaking = true;
+            document.getElementById("audioIcon").innerText = "🛑";
+            document.getElementById("audioText").innerText = "Stop Reading";
+        }
+
+        function stopNarration() {
+            if (speechSynth && isSpeaking) {
+                speechSynth.cancel();
+                isSpeaking = false;
+                document.getElementById("audioIcon").innerText = "🔊";
+                document.getElementById("audioText").innerText = "Read To Me";
+            }
+        }
+
+        // Friendly Completion Overlay Custom Modal
+        function showCompletionModal() {
+            const modal = document.createElement("div");
+            modal.className = "fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4";
+            modal.id = "completeModal";
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full border-4 border-amber-400 text-center shadow-2xl transform scale-95 transition-all">
+                    <div class="text-6xl mb-4">🏆</div>
+                    <h2 class="text-3xl font-bold text-slate-800 kids-font mb-2">You Finished the Story!</h2>
+                    <p class="text-slate-600 font-semibold mb-6">You earned <span class="text-amber-500 font-extrabold">${score} / ${totalScenes}</span> Moral Champion Stars! 🌟</p>
+                    
+                    <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200 mb-6 text-left">
+                        <strong class="text-amber-800 kids-font block mb-1">Remember:</strong>
+                        <p class="text-amber-900 text-sm">Being honest and loving towards other people keeps your heart clean and brings beautiful rewards. Greed only hurts yourself and others.</p>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <button onclick="resetStory()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-2xl border-b-4 border-emerald-700 active:translate-y-1 active:border-b-0 transition-all">
+                            📖 Read Story Again
+                        </button>
+                        <button onclick="document.getElementById('completeModal').remove()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-6 rounded-2xl text-sm transition-all">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function resetStory() {
+            playSound('click');
+            currentSceneIndex = 0;
+            score = 0;
+            answeredQuizzes = {};
+            document.getElementById("scoreText").innerText = `0 / 6 Quiz Stars`;
+            const modal = document.getElementById("completeModal");
+            if (modal) modal.remove();
+            renderScene();
+        }
+    </script>
+</body>
+</html>
